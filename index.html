@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Nest Farm</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --green:#328343;--dark:#244b2b;--gold:#f5c44c;
+ --wood:#8b542d;--wood2:#b77b43;--bg:#74b95b;
+}
+body{
+ margin:0;background:linear-gradient(#8bd46d,#4e9c48);
+ font-family:Arial,sans-serif;color:#fff;min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#app{max-width:950px;margin:auto;padding:10px}
+.top{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:8px;flex-wrap:wrap;margin-bottom:10px
+}
+.logo{
+ background:linear-gradient(#b77b43,#744323);
+ border:3px solid #633a1c;border-radius:12px;padding:10px;
+ font-weight:900;font-size:22px;text-shadow:1px 2px #333
+}
+.balances{display:flex;gap:8px;flex-wrap:wrap}
+.balance{
+ background:#5a391d;border:3px solid #e0b56a;
+ padding:9px 12px;border-radius:12px;font-weight:bold
+}
+.sound{
+ border:3px solid #65401f;border-radius:10px;
+ padding:10px;background:#f3c84f;font-size:18px
+}
+.layout{display:flex;gap:10px;align-items:stretch}
+.main{flex:1;min-width:0}
+.sidebar{
+ width:110px;flex-shrink:0;display:flex;flex-direction:column;gap:8px
+}
+.menu{
+ border:3px solid #633b1e;border-radius:12px;
+ background:linear-gradient(#b67b44,#81502c);
+ color:white;font-weight:bold;padding:13px 5px;font-size:15px;
+ box-shadow:0 3px #4c2b15
+}
+.menu.active{background:linear-gradient(#f4ce62,#c99535);color:#412713}
+.panel{
+ background:linear-gradient(#b67b44,#81502c);
+ border:5px solid #633b1e;border-radius:15px;
+ box-shadow:0 5px #3d702f;padding:12px;margin-bottom:10px
+}
+.panel h2,.panel h3{text-align:center;margin:4px 0 12px}
+.grass{
+ background:linear-gradient(#7fc75c,#559a41);
+ border:4px solid #3f7330;border-radius:12px;padding:10px
+}
+.banner{
+ background:#f1ca56;color:#533719;text-align:center;
+ padding:12px;border:3px solid #81502c;border-radius:12px;
+ font-weight:900;font-size:20px;margin-bottom:10px
+}
+.btn{
+ background:linear-gradient(#f7d26a,#d9a637);
+ color:#442a14;border:3px solid #70431f;border-radius:12px;
+ padding:13px 10px;font-size:16px;font-weight:900;
+ box-shadow:0 3px #58351b;width:100%;
+}
+.btn:active,.menu:active{transform:scale(.97)}
+.btn.green{background:linear-gradient(#82d86b,#44a34d);color:#fff}
+.btn.red{background:linear-gradient(#ff9b6b,#d65b40);color:#fff}
+.btn.blue{background:linear-gradient(#91c9fa,#4786c4);color:#fff}
+.btn.small{width:auto;padding:9px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.animal{
+ background:#b6e287;border:3px solid #4d8038;border-radius:12px;
+ color:#2e4b21;text-align:center;padding:10px;min-height:140px
+}
+.animal .emoji{font-size:40px}
+.animal button{margin-top:8px}
+.conveyor{
+ display:flex;overflow:hidden;gap:8px;min-height:65px;
+ align-items:center;background:#b3b3b3;border:4px solid #565656;
+ border-radius:12px;padding:10px;color:#333;font-weight:bold;
+ margin-bottom:10px
+}
+.product{background:#fff4c2;padding:8px;border-radius:8px;color:#63411f}
+.stats{text-align:center;font-size:17px;font-weight:bold;margin:8px}
+.hide{display:none!important}
+.info{background:#fff2c7;color:#533719;border-radius:10px;padding:12px;margin:10px 0}
+.task{display:flex;justify-content:space-between;gap:10px;align-items:center;
+background:#e4c07b;color:#543618;padding:10px;border-radius:10px;margin:8px 0}
+.task button{width:auto}
+#toast{
+ position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+ background:#333;color:#fff;padding:13px 18px;border-radius:12px;
+ z-index:999;display:none;max-width:90%;text-align:center
+}
+.footer{text-align:center;font-size:12px;padding:10px;color:#eaffd7}
+input{
+ width:100%;padding:12px;border-radius:10px;
+ border:3px solid #70431f;font-size:16px;margin:6px 0
+}
+@media(max-width:480px){
+ #app{padding:6px}
+ .layout{gap:6px}
+ .sidebar{width:83px}
+ .menu{font-size:13px;padding:12px 3px}
+ .logo{font-size:18px;padding:8px}
+ .balance{padding:8px;font-size:13px}
+ .panel{padding:8px}
+ .grid{gap:7px}
+ .animal{padding:6px}
+ .btn{font-size:14px;padding:12px 6px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <div class="logo">🐣 NEST FARM</div>
+  <div class="balances">
+   <div class="balance">💵 <span id="bucks">0</span></div>
+   <div class="balance">🪙 <span id="coins">0</span></div>
+  </div>
+  <button class="sound" id="soundBtn">🔊</button>
+ </header>
+
+ <div class="layout">
+  <div class="main">
+   <section id="farm" class="screen">
+    <div class="panel">
+     <div class="banner">🌾 MY FARM 🌾</div>
+     <div class="grass">
+      <div class="stats">📦 Konveyerdagi mahsulot</div>
+      <div class="conveyor" id="conveyor">
+       <span>🥚 0</span><span>🥛 0</span>
+      </div>
+      <div class="grid" id="animals"></div>
+     </div>
+    </div>
+    <div class="panel">
+     <div class="grid">
+      <button class="btn green" id="collect">📥 OMBORGA YIG‘ISH</button>
+      <button class="btn" id="sell">💰 SELL</button>
+      <button class="btn blue" id="coinTap">🪙 +25 Coin</button>
+      <button class="btn" id="feedInfo">🌱 Farm info</button>
+     </div>
+    </div>
+   </section>
+
+   <section id="shop" class="screen hide">
+    <div class="panel">
+     <h2>🛒 ANIMALS SHOP</h2>
+     <div class="grid" id="shopAnimals"></div>
+    </div>
+   </section>
+
+   <section id="tasks" class="screen hide">
+    <div class="panel">
+     <h2>📋 TASKS</h2>
+     <div id="taskList"></div>
+     <div class="info">Vazifalarni bajarib, bonus Coin ol!</div>
+    </div>
+   </section>
+
+   <section id="friends" class="screen hide">
+    <div class="panel">
+     <h2>👥 FRIENDS</h2>
+     <div class="info">
+      Referal havolangni do‘stlaringga yubor.
+      Demo referal bonus: +500 Coin.
+     </div>
+     <p>🔗 Referal havola:</p>
+     <input id="refLink" readonly>
+     <button class="btn green" id="copyRef">📋 Havolani nusxalash</button>
+     <button class="btn" id="refBonus" style="margin-top:10px">
+      🎁 Referal bonus (+500)
+     </button>
+    </div>
+   </section>
+
+   <section id="payout" class="screen hide">
+    <div class="panel">
+     <h2>💎 PAYOUT</h2>
+     <div class="info">
+      <b>Demo payout</b><br>
+      10 🥚 yoki 5 🥛 = 0.01 TON / GRAM (o‘yin ichidagi hisob).
+      Haqiqiy pul yechish mavjud emas.
+     </div>
+     <p>Ombor: <span id="stockDisplay">0</span></p>
+     <p>Hisoblangan demo qiymat:</p>
+     <div class="banner" id="tonDisplay">0.00 TON</div>
+     <input id="wallet" placeholder="TON wallet (demo)" maxlength="80">
+     <input id="withdrawAmount" type="number" min="0.01" step="0.01"
+      placeholder="TON miqdori">
+     <button class="btn green" id="withdraw">💎 Payout / TON yechish</button>
+     <div id="payoutHistory"></div>
+    </div>
+   </section>
+
+   <section id="games" class="screen hide">
+    <div class="panel">
+     <h2>🎮 MINI GAMES</h2>
+     <div class="info">
+      Mini o‘yin: Coin bosish! Har bir bosishda +25 Coin.
+     </div>
+     <button class="btn green" id="gameTap">🕹️ +25 Coin</button>
+     <div class="banner" id="tapCount">0 marta bosildi</div>
+     <button class="btn" id="channelCheck">📢 Kanal obunasini tasdiqlash</button>
+     <div class="info" id="channelInfo">
+      Demo kanal tekshiruvi: haqiqiy Telegram obunasi tekshirilmaydi.
+     </div>
+     <button class="btn" id="reset">♻️ O‘yinni reset qilish</button>
+    </div>
+   </section>
+  </div>
+
+  <nav class="sidebar">
+   <button class="menu active" data-page="shop">🛒 Shop</button>
+   <button class="menu" data-page="farm">🌾 Farm</button>
+   <button class="menu" data-page="tasks">📋 Tasks</button>
+   <button class="menu" data-page="friends">👥 Friends</button>
+   <button class="menu" data-page="payout">💎 Payout</button>
+   <button class="menu" data-page="games">🎮 Games</button>
+  </nav>
+ </div>
+ <div class="footer">Nest Farm • Offline demo game</div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+ "use strict";
+
+ var animalsData=[
+  {id:"chicken",name:"Tovuq",emoji:"🐔",price:1000,type:"egg",rate:1},
+  {id:"duck",name:"O‘rdak",emoji:"🦆",price:2000,type:"egg",rate:1},
+  {id:"myna",name:"Mayna",emoji:"🐦",price:3000,type:"egg",rate:1},
+  {id:"cow",name:"Sigir",emoji:"🐄",price:5000,type:"milk",rate:1}
+ ];
+
+ var defaultState={
+  bucks:0,coins:5000,stockEgg:0,stockMilk:0,
+  tapCount:0,animals:{chicken:0,duck:0,myna:0,cow:0},
+  claimed:{},refClaimed:false,lastTime:Date.now(),
+  sound:true,payouts:[]
+ };
+
+ var state=loadState();
+ var toastTimer=null;
+
+ function loadState(){
+  try{
+   var raw=localStorage.getItem("nestFarmSave");
+   if(raw){
+    var saved=JSON.parse(raw);
+    var s=Object.assign({},defaultState,saved);
+    s.animals=Object.assign({},defaultState.animals,saved.animals||{});
+    s.claimed=saved.claimed||{};
+    s.payouts=saved.payouts||[];
+    return s;
+   }
+  }catch(e){}
+  return Object.assign({},defaultState,{
+   animals:Object.assign({},defaultState.animals),
+   claimed:{},payouts:[]
+  });
+ }
+
+ function save(){
+  state.lastTime=Date.now();
+  try{localStorage.setItem("nestFarmSave",JSON.stringify(state));}
+  catch(e){showToast("Saqlash imkoni bo‘lmadi");}
+ }
+
+ function toast(message){
+  showToast(message);
+ }
+
+ function showToast(message){
+  var el=document.getElementById("toast");
+  el.textContent=message;
+  el.style.display="block";
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.style.display="none";},2600);
+ }
+
+ function audio(){
+  if(!state.sound)return;
+  try{
+   var AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   var ctx=new AC();
+   if(ctx.state==="suspended")ctx.resume();
+   var osc=ctx.createOscillator();
+   var gain=ctx.createGain();
+   osc.type="sine";
+   osc.frequency.value=620;
+   gain.gain.setValueAtTime(.12,ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start();osc.stop(ctx.currentTime+.13);
+   osc.onended=function(){try{ctx.close();}catch(e){}};
+  }catch(e){}
+ }
+
+ function action(message){
+  audio();toast(message);save();render();
+ }
+
+ function fmt(n){
+  return Math.floor(n||0).toLocaleString("en-US");
+ }
+
+ function totalEggs(){
+  return state.stockEgg;
+ }
+ function totalMilk(){
+  return state.stockMilk;
+ }
+ function totalStock(){
+  return totalEggs()+totalMilk();
+ }
+
+ function earnedSince(seconds){
+  // Har bir jonivor 1 mahsulotni 60 sekundda ishlab chiqaradi.
+  var perMinute=0;
+  animalsData.forEach(function(a){
+   perMinute+=state.animals[a.id]*a.rate;
+  });
+  return Math.floor(perMinute*seconds/60);
+ }
+
+ function accrue(){
+  var now=Date.now();
+  var diff=Math.max(0,now-(state.lastTime||now));
+  // Offline ishlab chiqarish 24 soat bilan cheklanadi.
+  diff=Math.min(diff,24*60*60*1000);
+  var qty=earnedSince(diff/1000);
+  if(qty>0){
+   animalsData.forEach(function(a){
+    var amount=Math.floor(state.animals[a.id]*diff/60000);
+    if(a.type==="egg")state.stockEgg+=amount;
+    else state.stockMilk+=amount;
+   });
+  }
+  state.lastTime=now;
+  save();
+ }
+
+ function render(){
+  document.getElementById("bucks").textContent=fmt(state.bucks);
+  document.getElementById("coins").textContent=fmt(state.coins);
+  document.getElementById("soundBtn").textContent=state.sound?"🔊":"🔇";
+  document.getElementById("stockDisplay").textContent=
+   "🥚 "+fmt(state.stockEgg)+" | 🥛 "+fmt(state.stockMilk);
+  document.getElementById("tonDisplay").textContent=
+   (Math.floor((state.stockEgg/10+state.stockMilk/5)*100)/100).toFixed(2)+" TON";
+  document.getElementById("tapCount").textContent=
+   fmt(state.tapCount)+" marta bosildi";
+
+  var cv=document.getElementById("conveyor");
+  cv.innerHTML="<span class='product'>🥚 "+fmt(state.stockEgg)+"</span>"+
+   "<span class='product'>🥛 "+fmt(state.stockMilk)+"</span>";
+
+  renderAnimals();
+  renderShop();
+  renderTasks();
+  renderPayouts();
+ }
+
+ function renderAnimals(){
+  var box=document.getElementById("animals");
+  box.innerHTML="";
+  animalsData.forEach(function(a){
+   var count=state.animals[a.id]||0;
+   var d=document.createElement("div");
+   d.className="animal";
+   d.innerHTML="<div class='emoji'>"+a.emoji+"</div>"+
+    "<b>"+a.name+"</b><br>"+
+    "<small>📦 "+count+" dona • 1/60s</small>";
+   box.appendChild(d);
+  });
+ }
+
+ function renderShop(){
+  var box=document.getElementById("shopAnimals");
+  box.innerHTML="";
+  animalsData.forEach(function(a){
+   var d=document.createElement("div");
+   d.className="animal";
+   d.innerHTML="<div class='emoji'>"+a.emoji+"</div>"+
+    "<b>"+a.name+"</b><br>"+
+    "<small>"+fmt(a.price)+" Coin</small>";
+   var b=document.createElement("button");
+   b.className="btn small";
+   b.textContent="BUY";
+   b.onclick=function(){buy(a.id);};
+   d.appendChild(b);
+   box.appendChild(d);
+  });
+ }
+
+ function buy(id){
+  var a=null;
+  animalsData.forEach(function(x){if(x.id===id)a=x;});
+  if(!a)return;
+  if(state.coins<a.price){
+   action("Coin yetarli emas!");return;
+  }
+  state.coins-=a.price;
+  state.animals[id]++;
+  action(a.name+" sotib olindi!");
+ }
+
+ var tasks=[
+  {id:"tap10",name:"Coin bosish",desc:"Coin tugmasini 10 marta bosing",reward:500},
+  {id:"buy1",name:"Ferma egasi",desc:"1 ta jonivor sotib oling",reward:500},
+  {id:"collect1",name:"Omborchi",desc:"Mahsulot yig‘ing",reward:500},
+  {id:"sell1",name:"Savdogar",desc:"Mahsulot soting",reward:500}
+ ];
+
+ function renderTasks(){
+  var box=document.getElementById("taskList");
+  box.innerHTML="";
+  tasks.forEach(function(t){
+   var d=document.createElement("div");
+   d.className="task";
+   var done=!!state.claimed[t.id];
+   var text=document.createElement("div");
+   text.innerHTML="<b>"+t.name+"</b><br><small>"+t.desc+
+    "</small><br>🎁 +"+t.reward+" Coin";
+   var b=document.createElement("button");
+   b.className="btn small";
+   b.textContent=done?"CLAIMED":"CLAIM";
+   b.disabled=done||!taskReady(t.id);
+   b.onclick=function(){claimTask(t.id);};
+   d.appendChild(text);d.appendChild(b);box.appendChild(d);
+  });
+ }
+
+ function taskReady(id){
+  if(id==="tap10")return state.tapCount>=10;
+  if(id==="buy1")return Object.keys(state.animals).some(function(k){return state.animals[k]>0;});
+  if(id==="collect1")return totalStock()>0;
+  if(id==="sell1")return state.bucks>0;
+  return false;
+ }
+
+ function claimTask(id){
+  if(state.claimed[id])return;
+  if(!taskReady(id)){action("Vazifa hali bajarilmadi");return;}
+  state.claimed[id]=true;
+  state.coins+=500;
+  action("Vazifa bajarildi! +500 Coin");
+ }
+
+ function renderPayouts(){
+  var box=document.getElementById("payoutHistory");
+  box.innerHTML="";
+  if(state.payouts.length){
+   var h=document.createElement("h3");
+   h.textContent="Demo tarix";
+   box.appendChild(h);
+   state.payouts.slice(-5).reverse().forEach(function(p){
+    var d=document.createElement("div");
+    d.className="info";
+    d.textContent=p.amount+" TON • "+p.wallet;
+    box.appendChild(d);
+   });
+  }
+ }
+
+ function collect(){
+  if(totalStock()<=0){action("Ombor bo‘sh!");return;}
+  var e=state.stockEgg,m=state.stockMilk;
+  state.stockEgg=0;state.stockMilk=0;
+  state.bucks+=e*2+m*5;
+  state.coins+=e+m;
+  state.claimed.collect1=true;
+  action("Mahsulot yig‘ildi! +"+(e*2+m*5)+" Bucks, +"+(e+m)+" Coin");
+ }
+
+ function sell(){
+  if(totalStock()<=0){action("Sotish uchun mahsulot yo‘q");return;}
+  var e=state.stockEgg,m=state.stockMilk;
+  var earn=e*2+m*5;
+  state.stockEgg=0;state.stockMilk=0;
+  state.bucks+=earn;
+  state.claimed.sell1=true;
+  action("Sotildi! +"+earn+" Bucks");
+ }
+
+ function tap(){
+  state.coins+=25;
+  state.tapCount++;
+  action("+25 Coin!");
+ }
+
+ function channel(){
+  // Demo: real Telegram kanal obunasini tekshirmaydi.
+  state.coins+=500;
+  action("Demo tasdiq! +500 Coin");
+ }
+
+ function payout(){
+  var wallet=document.getElementById("wallet").value.trim();
+  var amount=parseFloat(document.getElementById("withdrawAmount").value);
+  var available=(state.stockEgg/10+state.stockMilk/5);
+  if(!wallet){action("Demo wallet manzilini kiriting");return;}
+  if(!isFinite(amount)||amount<=0){action("Miqdorni to‘g‘ri kiriting");return;}
+  if(amount>available){action("Ombor qiymati yetarli emas");return;}
+  state.payouts.push({amount:amount.toFixed(2),wallet:wallet});
+  // Demo payout mahsulotni yechmaydi va haqiqiy transfer qilmaydi.
+  action("Demo payout qayd qilindi. Haqiqiy TON yuborilmadi.");
+ }
+
+ function copyRef(){
+  var link=document.getElementById("refLink").value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(link).then(function(){
+    action("Referal havola nusxalandi!");
+   }).catch(function(){fallbackCopy(link);});
+  }else fallbackCopy(link);
+ }
+
+ function fallbackCopy(link){
+  var input=document.getElementById("refLink");
+  input.focus();input.select();
+  try{
+   var ok=document.execCommand("copy");
+   action(ok?"Havola nusxalandi!":"Havolani qo‘lda nusxalang");
+  }catch(e){action("Havolani qo‘lda nusxalang");}
+ }
+
+ function refBonus(){
+  if(state.refClaimed){action("Referal bonus oldin olingan");return;}
+  state.refClaimed=true;
+  state.coins+=500;
+  action("Referal demo bonusi +500 Coin!");
+ }
+
+ function showPage(page){
+  var screens=document.querySelectorAll(".screen");
+  screens.forEach(function(s){s.classList.add("hide");});
+  var target=document.getElementById(page);
+  if(target)target.classList.remove("hide");
+  document.querySelectorAll(".menu").forEach(function(b){
+   b.classList.toggle("active",b.getAttribute("data-page")===page);
+  });
+  audio();
+  save();
+ }
+
+ document.querySelectorAll(".menu").forEach(function(b){
+  b.addEventListener("click",function(){
+   showPage(b.getAttribute("data-page"));
+   toast(b.textContent.trim()+" ochildi");
+  });
+ });
+
+ document.getElementById("collect").onclick=collect;
+ document.getElementById("sell").onclick=sell;
+ document.getElementById("coinTap").onclick=tap;
+ document.getElementById("gameTap").onclick=tap;
+ document.getElementById("copyRef").onclick=copyRef;
+ document.getElementById("refBonus").onclick=refBonus;
+ document.getElementById("withdraw").onclick=payout;
+ document.getElementById("channelCheck").onclick=channel;
+
+ document.getElementById("feedInfo").onclick=function(){
+  action("Jonivorlar har 60 sekundda 1 mahsulot ishlab chiqaradi.");
+ };
+
+ document.getElementById("soundBtn").onclick=function(){
+  state.sound=!state.sound;
+  render();save();
+  if(state.sound)audio();
+  toast(state.sound?"Ovoz yoqildi":"Ovoz o‘chirildi");
+ };
+
+ document.getElementById("reset").onclick=function(){
+  if(!confirm("O‘yinni boshidan boshlaysizmi?"))return;
+  try{localStorage.removeItem("nestFarmSave");}catch(e){}
+  state=Object.assign({},defaultState,{
+   animals:Object.assign({},defaultState.animals),
+   claimed:{},payouts:[]
+  });
+  save();render();showPage("farm");toast("O‘yin qayta boshlandi");
+ };
+
+ // Telegram WebApp integratsiyasi: oddiy brauzerda ham ishlaydi.
+ try{
+  if(window.Telegram&&window.Telegram.WebApp){
+   window.Telegram.WebApp.ready();
+   window.Telegram.WebApp.expand();
+  }
+ }catch(e){}
+
+ // Offline hisoblash va vaqt bo‘yicha mahsulot.
+ function updateOffline(){
+  var old=state.lastTime||Date.now();
+  var now=Date.now();
+  var diff=Math.max(0,Math.min(now-old,24*60*60*1000));
+  animalsData.forEach(function(a){
+   var amount=Math.floor((state.animals[a.id]||0)*diff/60000);
+   if(a.type==="egg")state.stockEgg+=amount;
+   else state.stockMilk+=amount;
+  });
+  state.lastTime=now;save();
+ }
+
+ // Oldingi saqlangan vaqtni hisoblab, yangi timer boshlash.
+ updateOffline();
+ render();
+ document.getElementById("refLink").value=
+  "https://t.me/NestFarmDemoBot?start=demo";
+ showPage("farm");
+
+ setInterval(function(){
+  accrue();
+  render();
+ },10000);
+
+ document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){
+   accrue();render();
+  }
+ });
+
+ window.addEventListener("beforeunload",save);
+})();
+</script>
+</body>
+  </html>
+  
